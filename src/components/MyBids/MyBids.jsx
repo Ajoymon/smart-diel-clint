@@ -1,21 +1,31 @@
 import React, { use, useEffect, useState } from 'react';
 import { AuthContext } from '../../contexts/AuthContext';
 import Swal from 'sweetalert2';
+import useAxoisSecure from '../hook/useAxiosSecure';
+import { data } from 'react-router';
 
 const MyBids = () => {
     const { user } = use(AuthContext);
     const [bids, setBids] = useState([])
+    const axoiosSecure = useAxoisSecure();
 
     useEffect(() => {
-        if (user?.email) {
-            fetch(`http://localhost:3000/bids?email=${user.email}`)
-                .then(res => res.json())
-                .then(data => {
-                    console.log(data);
-                    setBids(data)
-                })
-        }
-    }, [user?.email])
+        axoiosSecure.get(`/bids?email=${user.email}`)
+            .then(data => {
+            setBids (data.data)
+        })
+    },[user,axoiosSecure])
+
+    // useEffect(() => {
+    //     if (user?.email) {
+    //         fetch(`http://localhost:3000/bids?email=${user.email}`)
+    //             .then(res => res.json())
+    //             .then(data => {
+    //                 console.log(data);
+    //                 setBids(data)
+    //             })
+    //     }
+    // }, [user?.email])
 
     const handleDeleteBid = (_id) => {
         Swal.fire({
